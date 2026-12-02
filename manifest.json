@@ -1,0 +1,19 @@
+{
+  "name": "Monitor Studio - Qualidade Máxima",
+  "short_name": "Monitor Studio",
+  "description": "Deixe qualquer imagem na qualidade máxima e na resolução exata do seu monitor.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d12",
+  "theme_color": "#6366f1",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
