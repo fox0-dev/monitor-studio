@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Deixe qualquer imagem na qualidade máxima e na resolução exata do seu monitor direto no navegador." />
+  <meta property="og:title" content="Monitor Studio - Qualidade Máxima & Ajuste de Tela" />
+  <meta property="og:description" content="Upscale inteligente, nitidez máxima e ajuste automático para a resolução nativa do seu monitor. Grátis e direto no navegador." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#6366f1" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Monitor Studio - Qualidade Máxima & Ajuste de Tela</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>Monitor Studio</h1>
+          <span class="subtitle" id="detectedMonitorBadge">Detectando monitor...</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="offlineModalBtn" class="btn btn-ghost" title="Instalar no PC ou baixar versão sem internet">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>
+          </svg>
+          <span class="hide-sm" id="installBtnLabel">Usar no PC / Offline</span>
+        </button>
+
+        <button id="shareLinkBtn" class="btn btn-secondary" title="Copiar link do site">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+          <span class="hide-sm" id="shareLinkText">Compartilhar</span>
+        </button>
+
+        <label for="fileInput" class="btn btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Abrir Imagem</span>
+        </label>
+        <input type="file" id="fileInput" accept="image/*" hidden />
+
+        <button id="downloadBtn" class="btn btn-primary" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Baixar Qualidade Máxima</span>
+        </button>
+      </div>
+    </header>
+    <main class="workspace">
+      <section class="stage" id="dropZone">
+        <div class="empty-state" id="emptyState">
+          <div class="upload-orb">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </div>
+          <h2>Solte sua imagem aqui ou aperte <kbd>Ctrl</kbd> + <kbd>V</kbd></h2>
+          <p>Suporta PNG, JPG, WebP, AVIF, GIF ou BMP. Tudo roda 100% no seu aparelho com privacidade total - suas fotos nunca vão para nenhum servidor.</p>
+          <div class="empty-actions">
+            <label for="fileInput" class="btn btn-primary btn-lg">Escolher Imagem</label>
+            <button id="demoImgBtn" class="btn btn-secondary btn-lg" type="button">Testar com Exemplo</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper hidden" id="canvasWrapper">
+          <div class="monitor-frame" id="monitorFrame">
+            <canvas id="previewCanvas"></canvas>
+            <div class="processing-pill hidden" id="processingPill">
+              <span class="spinner"></span> Aplicando nitidez máxima...
+            </div>
+          </div>
+
+          <div class="stage-hud">
+            <div class="hud-info" id="imageStats">Original: - | Saída: -</div>
+            <div class="hud-controls">
+              <button class="chip-btn" id="zoomOutBtn" title="Diminuir zoom">−</button>
+              <span class="zoom-label" id="zoomLabel">100%</span>
+              <button class="chip-btn" id="zoomInBtn" title="Aumentar zoom">+</button>
+              <button class="chip-btn" id="compareBtn" title="Segure para ver original sem filtro">Segure: Antes</button>
+              <button class="chip-btn" id="resetPanBtn" title="Centralizar enquadramento">Centralizar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <aside class="sidebar">
+        <div class="panel-group">
+          <div class="group-header">
+            <h3>1. Configuração do Monitor</h3>
+            <button class="link-btn" id="useMyMonitorBtn" type="button">Auto-detectar Tela</button>
+          </div>
+
+          <label class="field-label" for="presetSelect">Tamanho da Tela</label>
+          <select id="presetSelect" class="select-input">
+            <option value="native" id="nativeOption">Meu Monitor (Detectado)</option>
+            <option value="1920x1080">Full HD - 1920 × 1080 (16:9)</option>
+            <option value="2560x1440">Quad HD 2K - 2560 × 1440 (16:9)</option>
+            <option value="3840x2160">4K Ultra HD - 3840 × 2160 (16:9)</option>
+            <option value="1920x1200">Notebook 16:10 - 1920 × 1200</option>
+            <option value="2560x1600">Tela 2.5K 16:10 - 2560 × 1600</option>
+            <option value="2560x1080">Ultrawide FHD - 2560 × 1080 (21:9)</option>
+            <option value="3440x1440">Ultrawide WQHD - 3440 × 1440 (21:9)</option>
+            <option value="5120x1440">Super Ultrawide - 5120 × 1440 (32:9)</option>
+            <option value="1600x900">HD+ - 1600 × 900 (16:9)</option>
+            <option value="1366x768">Notebook HD - 1366 × 768 (16:9)</option>
+            <option value="1280x720">HD - 1280 × 720 (16:9)</option>
+            <option value="1080x1920">Monitor Vertical / Celular - 1080 × 1920 (9:16)</option>
+            <option value="custom">Personalizado</option>
+          </select>
+
+          <div class="res-grid">
+            <div>
+              <label class="field-label" for="targetWidth">Largura (px)</label>
+              <input type="number" id="targetWidth" class="num-input" min="64" max="7680" step="1" />
+            </div>
+            <button class="swap-btn" id="swapOrientationBtn" type="button" title="Inverter Horizontal / Vertical">⇄</button>
+            <div>
+              <label class="field-label" for="targetHeight">Altura (px)</label>
+              <input type="number" id="targetHeight" class="num-input" min="64" max="7680" step="1" />
+            </div>
+          </div>
+
+          <label class="field-label">Como encaixar na tela</label>
+          <div class="segmented" id="fitModes">
+            <button class="seg-btn active" type="button" data-fit="cover">Preencher</button>
+            <button class="seg-btn" type="button" data-fit="blur">Fundo Blur</button>
+            <button class="seg-btn" type="button" data-fit="contain">Borda Preta</button>
+            <button class="seg-btn" type="button" data-fit="stretch">Esticar</button>
+          </div>
+          <p class="hint-text" id="panHint">Arraste a imagem na tela (ou use + / −) para ajustar o corte.</p>
+        </div>
+        <div class="panel-group">
+          <div class="group-header">
+            <h3>2. Motor de Qualidade Máxima</h3>
+            <button class="link-btn" id="maxPresetBtn" type="button">Restaurar Padrão</button>
+          </div>
+
+          <div class="preset-pills">
+            <button class="pill active" type="button" data-qpreset="ultra">Ultra Nitidez</button>
+            <button class="pill" type="button" data-qpreset="vivid">Wallpaper Vivo</button>
+            <button class="pill" type="button" data-qpreset="clean">Suave / Anime</button>
+            <button class="pill" type="button" data-qpreset="raw">Original Puro</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span>Nitidez Inteligente (Unsharp)</span>
+              <strong id="sharpenVal">65%</strong>
+            </div>
+            <input type="range" id="sharpenSlider" min="0" max="150" value="65" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span>Limpar Granulado / JPG</span>
+              <strong id="denoiseVal">15%</strong>
+            </div>
+            <input type="range" id="denoiseSlider" min="0" max="100" value="15" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span>Contraste & Profundidade</span>
+              <strong id="contrastVal">+8%</strong>
+            </div>
+            <input type="range" id="contrastSlider" min="-40" max="60" value="8" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span>Saturação de Cor</span>
+              <strong id="saturationVal">+10%</strong>
+            </div>
+            <input type="range" id="saturationSlider" min="-50" max="80" value="10" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span>Brilho</span>
+              <strong id="brightnessVal">0%</strong>
+            </div>
+            <input type="range" id="brightnessSlider" min="-40" max="40" value="0" />
+          </div>
+        </div>
+        <div class="panel-group">
+          <div class="group-header">
+            <h3>3. Formato para Salvar</h3>
+          </div>
+          <div class="segmented" id="formatModes">
+            <button class="seg-btn active" type="button" data-fmt="image/png">PNG (Sem Perda)</button>
+            <button class="seg-btn" type="button" data-fmt="image/webp">WebP 100%</button>
+            <button class="seg-btn" type="button" data-fmt="image/jpeg">JPG 100%</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="offlineModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Usar no seu PC (mesmo sem internet)</h2>
+        <button class="close-btn" id="closeModalBtn" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <p class="modal-desc">Escolha o jeito mais fácil pra você - não precisa instalar programas complicados nem saber programação:</p>
+
+      <div class="easy-option" id="pwaOptionBox">
+        <div class="step-badge">1</div>
+        <div class="option-body">
+          <h4>Instalar como Aplicativo (1 Clique)</h4>
+          <p id="pwaInstallHint">Fica salvo no Menu Iniciar / Área de Trabalho como um programa leve e abre offline.</p>
+          <button id="pwaInstallTriggerBtn" class="btn btn-primary" type="button">Instalar Aplicativo Agora</button>
+        </div>
+      </div>
+
+      <div class="easy-option">
+        <div class="step-badge">2</div>
+        <div class="option-body">
+          <h4>Baixar Pasta Pronta (.ZIP)</h4>
+          <p>1. Clique no botão abaixo para baixar o arquivo <strong>.zip</strong>.<br/>2. Clique com o botão direito nele e escolha <strong>Extrair Tudo</strong>.<br/>3. Abra a pasta e dê dois cliques em <strong>abrir.bat</strong> (ou <strong>index</strong>).</p>
+          <a href="https://github.com/fox0-dev/monitor-studio/archive/refs/heads/main.zip" class="btn btn-secondary" target="_blank" rel="noopener">
+            Baixar Versão Offline (.ZIP)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
